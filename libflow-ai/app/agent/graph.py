@@ -266,7 +266,7 @@ def _dispatch_tool(
                     "alternative_slots": avail["alternative_slots"],
                 }
             else:
-                need_hitl, reason = evaluate_booking_guardrail(member, args.start_hour, args.end_hour)
+                need_hitl, reason = evaluate_booking_guardrail(member, args.start_hour, args.end_hour, args.booking_date)
                 if need_hitl:
                     approval_created = library_service.create_pending_approval(
                         thread_id=state["thread_id"],

@@ -26,4 +26,5 @@ libflow_ai.egg-info/dependency_links.txt
 libflow_ai.egg-info/requires.txt
 libflow_ai.egg-info/top_level.txt
 tests/test_guardrails.py
+tests/test_latihan.py
 tests/test_library_service.py
