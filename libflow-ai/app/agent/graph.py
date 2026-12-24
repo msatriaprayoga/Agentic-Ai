@@ -16,6 +16,7 @@ from app.agent.schemas import (
     PolicySearchInput,
     RenewLoanInput,
     SearchBooksInput,
+    MyLoansInput,
 )
 from app.agent.state import AgentState
 from app.config import get_settings
@@ -79,6 +80,17 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "name": "book_meeting_room",
             "description": "Proses booking ruang rapat dan terbitkan PDF surat bukti booking. Jika durasi > 2 jam atau anggota punya denda, otomatis dialihkan ke persetujuan Pustakawan (HITL).",
             "parameters": BookRoomInput.model_json_schema(),
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_my_loans",
+            "description": (
+            "Tampilkan daftar buku yang sedang "
+            "dipinjam anggota beserta tanggal "
+            "jatuh tempo dan kode transaksinya."),
+            "parameters": MyLoansInput.model_json_schema(),
         },
     },
 ]
@@ -172,6 +184,11 @@ def _dispatch_tool(
                     "message": f"Stok '{book['title']}' habis.",
                     "alternatives": alts,
                 }
+            elif name == "list_my_loans":
+                args = MyLoansInput.model_validate(parsed_json)
+                loans = library_service.list_loans(nim=args.nim)
+                result = {"loans": [l for l in loans
+                if l["status"] == "ACTIVE"]}
             else:
                 need_hitl, reason = evaluate_borrow_guardrail(member, book)
                 if need_hitl:

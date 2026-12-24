@@ -78,6 +78,11 @@ def book_meeting_room(
         purpose=purpose,
     )
 
+@mcp.tool()
+def list_my_loans(nim: str) -> list[dict]:
+    """Tampilkan daftar buku yang sedang dipinjam."""
+    return [l for l in library_service.list_loans(nim=nim)
+    if l["status"] == "ACTIVE"]
 
 if __name__ == "__main__":
     seed_db()
